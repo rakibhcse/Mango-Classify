@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mango Classify</title>
+  <style>
+    body { font-family: Arial; background-color: #fff7ed; text-align: center; }
+    .container { margin-top: 40px; }
+    .upload-box {
+      border: 2px dashed orange;
+      border-radius: 12px;
+      width: 60%;
+      margin: auto;
+      padding: 30px;
+      background: #fffbe8;
+    }
+    button {
+      background-color: orange;
+      border: none;
+      padding: 10px 20px;
+      color: white;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #result {
+      margin-top: 25px;
+      font-size: 20px;
+      color: #333;
+    }
+    img {
+      margin-top: 20px;
+      border-radius: 10px;
+      max-width: 300px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🥭 Mango Classify</h1>
+    <h3>Mango classification using Computer Vision</h3>
+
+    <div class="upload-box">
+      <input type="file" id="fileInput" accept="image/*" />
+      <br><br>
+      <button onclick="uploadImage()">Classify Mango</button>
+
+      <div id="preview"></div>
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    async function uploadImage() {
+      const fileInput = document.getElementById("fileInput");
+      const previewDiv = document.getElementById("preview");
+      const resultDiv = document.getElementById("result");
+
+      if (!fileInput.files.length) {
+        resultDiv.innerText = "Please upload an image first!";
+        return;
+      }
+
+      const file = fileInput.files[0];
+
+      // Show image on UI
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        previewDiv.innerHTML = `<img src="${e.target.result}" />`;
+      };
+      reader.readAsDataURL(file);
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      resultDiv.innerHTML = "Predicting...";
+
+      const response = await fetch("/predict", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+        resultDiv.innerHTML = "❌ Error: " + data.error;
+      } else {
+        resultDiv.innerHTML = `
+          <b>Class:</b> ${data.class_name} <br>
+          <b>Accuracy:</b> ${data.confidence}
+        `;
+      }
+    }
+  </script>
+
+</body>
+</html>
